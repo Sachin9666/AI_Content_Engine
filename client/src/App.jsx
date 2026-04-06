@@ -1,8 +1,5 @@
 import React, { useMemo, useState } from "react";
 
-const WEBHOOK_URL =
-  "https://sachin9666.app.n8n.cloud/webhook/6cde1fb8-826a-400a-8daf-9d7350ac3309";
-
 const CONTENT_OPTIONS = [
   {
     label: "Podcast",
@@ -83,11 +80,6 @@ export default function App() {
     [loading, selectedOptions.length, topic]
   );
 
-  const payloadPreview = useMemo(
-    () => `${topic.trim() || "Your topic here"}\n${selectedOptions.join(",")}`,
-    [selectedOptions, topic]
-  );
-
   const visibleResultEntries = useMemo(() => {
     if (!result) {
       return [];
@@ -131,20 +123,33 @@ export default function App() {
     setResult(null);
 
     try {
-      const payload = `${topic.trim()}\n${selectedOptions.join(",")}`;
-
-      const response = await fetch(WEBHOOK_URL, {
+      const response = await fetch("/api/generate", {
         method: "POST",
         headers: {
-          "Content-Type": "text/plain",
+          "Content-Type": "application/json",
         },
-        body: payload,
+        body: JSON.stringify({
+          topic: topic.trim(),
+          tone,
+          selectedOptions,
+        }),
       });
 
       const rawResponse = await response.text();
 
       if (!response.ok) {
-        throw new Error(rawResponse || "Request failed");
+        let message = rawResponse || "Request failed";
+
+        try {
+          const parsedError = JSON.parse(rawResponse);
+          if (parsedError?.error) {
+            message = parsedError.error;
+          }
+        } catch {
+          // Keep raw text fallback.
+        }
+
+        throw new Error(message);
       }
 
       let parsedResponse = null;
@@ -164,7 +169,11 @@ export default function App() {
       setResult(normalizedResult);
     } catch (requestError) {
       console.error("Content generation failed:", requestError);
-      setError("Oops! Something went wrong. Please try again");
+      setError(
+        requestError instanceof Error && requestError.message
+          ? requestError.message
+          : "Oops! Something went wrong. Please try again"
+      );
     } finally {
       setLoading(false);
     }
@@ -216,6 +225,27 @@ export default function App() {
                       placeholder="Try: AI in education"
                       className="min-h-[140px] w-full resize-y rounded-[22px] border border-slate-200 bg-white px-4 py-3 text-sm text-slate-900 outline-none transition focus:border-sky-400 focus:ring-4 focus:ring-sky-100 sm:min-h-[160px] sm:text-base"
                     />
+                  </div>
+
+                  <div className="space-y-2">
+                    <label
+                      htmlFor="tone"
+                      className="text-sm font-semibold text-slate-800"
+                    >
+                      Tone
+                    </label>
+                    <select
+                      id="tone"
+                      value={tone}
+                      onChange={(event) => setTone(event.target.value)}
+                      className="w-full rounded-[18px] border border-slate-200 bg-white px-4 py-3 text-sm text-slate-900 outline-none transition focus:border-sky-400 focus:ring-4 focus:ring-sky-100"
+                    >
+                      {TONES.map((toneOption) => (
+                        <option key={toneOption} value={toneOption}>
+                          {toneOption}
+                        </option>
+                      ))}
+                    </select>
                   </div>
 
                   <div className="space-y-3">

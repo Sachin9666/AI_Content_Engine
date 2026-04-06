@@ -1,5 +1,5 @@
 {
-  "name": "ai-content-generator",
+  "name": "ai-content-engine-client",
   "private": true,
   "version": "0.0.0",
   "type": "module",

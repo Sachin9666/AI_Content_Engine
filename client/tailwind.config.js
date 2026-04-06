@@ -1,6 +1,13 @@
 /** @type {import('tailwindcss').Config} */
+import { fileURLToPath } from "node:url";
+
+const clientRoot = fileURLToPath(new URL(".", import.meta.url));
+
 export default {
-  content: ["./index.html", "./src/**/*.{js,jsx,ts,tsx}"],
+  content: [
+    `${clientRoot}index.html`,
+    `${clientRoot}src/**/*.{js,jsx,ts,tsx}`,
+  ],
   theme: {
     extend: {
       fontFamily: {
