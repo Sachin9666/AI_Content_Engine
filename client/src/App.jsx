@@ -1,5 +1,9 @@
 import React, { useMemo, useState } from "react";
 
+const API_BASE_URL = import.meta.env.DEV
+  ? ""
+  : import.meta.env.VITE_API_BASE_URL || "";
+
 const CONTENT_OPTIONS = [
   {
     label: "Podcast",
@@ -123,7 +127,7 @@ export default function App() {
     setResult(null);
 
     try {
-      const response = await fetch("/api/generate", {
+      const response = await fetch(`${API_BASE_URL}/api/generate`, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
